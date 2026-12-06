@@ -11,6 +11,7 @@ import com.shizucleaner.app.model.AppItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuRemoteProcess
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -56,10 +57,21 @@ object ShizukuCommander {
         }
     }
 
+    private fun createShizukuProcess(cmd: Array<String>): ShizukuRemoteProcess {
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        return method.invoke(null, cmd, null, null) as ShizukuRemoteProcess
+    }
+
     suspend fun runShellCommand(command: String): Pair<Int, String> = withContext(Dispatchers.IO) {
         if (!isShizukuReady()) return@withContext Pair(-1, "Shizuku no conectado o sin permiso")
         try {
-            val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+            val process = createShizukuProcess(arrayOf("sh", "-c", command))
             val reader = BufferedReader(InputStreamReader(process.inputStream))
             val errReader = BufferedReader(InputStreamReader(process.errorStream))
             val output = StringBuilder()
