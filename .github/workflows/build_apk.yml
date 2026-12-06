@@ -36,10 +36,12 @@ jobs:
           mv -f FilesScreen.kt app/src/main/java/com/shizucleaner/app/ui/screens/FilesScreen.kt
           mv -f SosScreen.kt app/src/main/java/com/shizucleaner/app/ui/screens/SosScreen.kt
 
-          mv -f ic_launcher_background.xml app/src/main/res/drawable/ic_launcher_background.xml
-          mv -f ic_launcher_foreground.xml app/src/main/res/drawable/ic_launcher_foreground.xml
-          cp -f ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          mv -f ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          [ -f ic_launcher_background.xml ] && mv -f ic_launcher_background.xml app/src/main/res/drawable/ic_launcher_background.xml
+          [ -f ic_launcher_foreground.xml ] && mv -f ic_launcher_foreground.xml app/src/main/res/drawable/ic_launcher_foreground.xml
+          if [ -f ic_launcher.xml ]; then
+            cp -f ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            mv -f ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
 
       - name: Configurar JDK 17
         uses: actions/setup-java@v4
